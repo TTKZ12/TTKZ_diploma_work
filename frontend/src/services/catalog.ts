@@ -16,7 +16,7 @@ export const halls: Hall[] = [
     tableCount: 8,
     facilities: ["Equipment rental", "Changing rooms", "Parking"],
     openingHours: "Daily · 09:00–22:00",
-    accent: "#a7b59b",
+    accent: "var(--sky)",
   },
   {
     id: "saryarka",
@@ -29,7 +29,7 @@ export const halls: Hall[] = [
     tableCount: 6,
     facilities: ["Coaching", "Equipment rental", "Changing rooms"],
     openingHours: "Daily · 10:00–21:00",
-    accent: "#849aab",
+    accent: "var(--body-text)",
   },
   {
     id: "almaty-spin",
@@ -42,7 +42,7 @@ export const halls: Hall[] = [
     tableCount: 4,
     facilities: ["Equipment rental", "Parking"],
     openingHours: "Daily · 09:00–21:00",
-    accent: "#bd9e80",
+    accent: "var(--gold)",
   },
   {
     id: "shymkent-tt",
@@ -55,7 +55,7 @@ export const halls: Hall[] = [
     tableCount: 5,
     facilities: ["Coaching", "Parking"],
     openingHours: "Daily · 10:00–21:00",
-    accent: "#9e9cba",
+    accent: "var(--muted)",
   },
 ];
 export const players: Player[] = [
@@ -67,7 +67,7 @@ export const players: Player[] = [
     preference: "Weekday evenings",
     bio: "Working on my backhand and looking for a regular practice partner. Friendly games are always welcome.",
     initials: "AS",
-    accent: "#c2b59c",
+    accent: "var(--sky)",
   },
   {
     id: "dias",
@@ -77,7 +77,7 @@ export const players: Player[] = [
     preference: "Weekend mornings",
     bio: "I enjoy match practice, quick rallies, and meeting players who want to challenge themselves.",
     initials: "DK",
-    accent: "#9cabb8",
+    accent: "var(--body-text)",
   },
   {
     id: "madina",
@@ -87,7 +87,7 @@ export const players: Player[] = [
     preference: "Weekend afternoons",
     bio: "New to table tennis. Looking for someone to learn with, one rally at a time.",
     initials: "MA",
-    accent: "#b3bb98",
+    accent: "var(--gold)",
   },
   {
     id: "arman",
@@ -97,7 +97,7 @@ export const players: Player[] = [
     preference: "Weekday evenings",
     bio: "A little friendly competition is the best way to end the day. Happy to help newer players too.",
     initials: "AT",
-    accent: "#ba9e9c",
+    accent: "var(--muted)",
   },
 ];
 export const tournaments: Tournament[] = [

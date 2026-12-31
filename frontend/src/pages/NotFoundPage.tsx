@@ -9,7 +9,7 @@ export function NotFoundPage() {
         title="LET’S GET BACK TO THE TABLE."
         description="That page or sample record could not be found. Your next game is still waiting."
       />
-      <Link to="/" className="button button-lime">
+      <Link to="/" className="button button-primary">
         Back to home <Icon name="arrow" size={17} />
       </Link>
     </div>
