@@ -1,33 +1,35 @@
 label {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  font-size: 11px;
-  color: #a4b8a6;
+  font-size: var(--label-size);
+  color: var(--body-text);
 }
 input,
 select,
 textarea {
   width: 100%;
+  min-width: 0;
   min-height: 43px;
-  border: 1px solid #c5d7bd26;
-  border-radius: 3px;
-  background: #131f22;
-  color: #dae7d4;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--ink);
+  color: var(--light);
   padding: 12px;
-  font-size: 11px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 input::placeholder,
 textarea::placeholder {
-  color: #799180;
+  color: var(--muted);
 }
 select {
   color-scheme: dark;
   padding-right: 25px;
 }
 select option {
-  background: #1b292c;
-  color: #e1ebd8;
+  background: var(--surface);
+  color: var(--light);
 }
 input[type="range"] {
   cursor: pointer;
@@ -36,11 +38,11 @@ input[type="range"] {
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #c5d7bd26;
-  border-radius: 3px;
-  background: #131f22;
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--ink);
   padding-left: 12px;
-  color: #8ca57e;
+  color: var(--sky);
 }
 .search-input input {
   border: 0;
@@ -49,7 +51,7 @@ input[type="range"] {
   outline-offset: 0;
 }
 .search-input:focus-within {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--sky);
   outline-offset: 3px;
 }
 .search-input input:focus-visible {
@@ -67,7 +69,7 @@ fieldset:disabled {
 .glass-form {
   padding: 38px;
   background: #ffffff04;
-  border: 1px solid #ffffff18;
+  border: 1px solid var(--line);
   border-radius: 4px;
   backdrop-filter: blur(14px);
   box-shadow: 0 20px 60px #0002;
@@ -83,12 +85,12 @@ fieldset:disabled {
 .floating-field > input,
 .floating-field > textarea {
   background: #ffffff04;
-  border: 1px solid #d4e6c729;
+  border: 1px solid var(--line);
   border-radius: 2px;
   min-height: 52px;
   padding: 20px 14px 8px;
   font-size: 12px;
-  color: #e1ecd7;
+  color: var(--light);
   transition:
     border-color 0.2s,
     background 0.2s;
@@ -102,7 +104,7 @@ fieldset:disabled {
   left: 14px;
   top: 18px;
   font-size: 12px;
-  color: #9caf9a;
+  color: var(--body-text);
   pointer-events: none;
   transition:
     top 0.2s,
@@ -114,8 +116,8 @@ fieldset:disabled {
 .floating-field > textarea:focus + span,
 .floating-field > textarea:not(:placeholder-shown) + span {
   top: 5px;
-  font-size: 8px;
-  color: #b6ce98;
+  font-size: 0.6875rem;
+  color: var(--sky);
   letter-spacing: 0.5px;
 }
 .two-fields {
@@ -134,29 +136,29 @@ fieldset:disabled {
   padding-top: 20px;
   border-top: 1px solid var(--line);
   font-size: 11px !important;
-  color: #7e967e !important;
+  color: var(--muted) !important;
 }
 .integration-note {
   padding: 17px 19px;
-  border: 1px solid #bbca9b24;
-  background: #bacc8e06;
-  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--tint);
+  border-radius: var(--control-radius);
   margin-top: 32px;
   line-height: 1.8;
 }
 .integration-note strong {
-  font-size: 11px;
+  font-size: var(--label-size);
   font-weight: 500;
-  color: #b9caa4;
+  color: var(--body-text);
 }
 .integration-note p {
   font-size: 10px !important;
   line-height: 1.9 !important;
-  color: #90a48c !important;
+  color: var(--muted) !important;
   margin: 9px 0 0 !important;
 }
 .contact-layout .glass-form .button {
-  font-size: 9px;
+  font-size: 0.6875rem;
   white-space: normal;
   width: 100%;
   padding: 15px 10px;
@@ -172,14 +174,14 @@ fieldset:disabled {
   align-items: center;
   gap: 70px;
   padding: 75px max(55px, calc((100vw - 1160px) / 2));
-  background: #0e181b;
+  background: var(--ink);
 }
 .auth-background {
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #0e191cf5, #0e191caa),
+    linear-gradient(90deg, #071426f5, #071426aa),
     url("/images/ttkz-hero.png") 65% center/cover;
   opacity: 0.65;
 }
@@ -196,11 +198,11 @@ fieldset:disabled {
 }
 .auth-intro h1 em {
   font-style: italic;
-  color: var(--lime);
+  color: var(--sky);
 }
 .auth-intro > p {
   font-size: 13px;
-  color: #a4b79e;
+  color: var(--body-text);
   line-height: 1.9;
 }
 .auth-form {
@@ -210,7 +212,7 @@ fieldset:disabled {
   padding: 35px;
 }
 .auth-form > .back-link {
-  font-size: 9px;
+  font-size: 0.6875rem;
   margin-bottom: 30px;
 }
 .auth-form h2 {
@@ -228,18 +230,18 @@ fieldset:disabled {
   font-size: 9px !important;
 }
 .auth-form .integration-note strong {
-  font-size: 10px;
+  font-size: 0.6875rem;
 }
 .auth-switch {
-  font-size: 10px;
-  color: #91a38c;
+  font-size: 0.6875rem;
+  color: var(--muted);
   text-align: center;
   line-height: 1.8;
   margin-top: 25px;
 }
 .auth-switch > a,
 .auth-text-link {
-  color: #cce6a3;
+  color: var(--sky);
 }
 .auth-switch > a:hover,
 .auth-text-link:hover {
@@ -247,13 +249,13 @@ fieldset:disabled {
 }
 .auth-text-link {
   display: block;
-  font-size: 10px;
+  font-size: 0.6875rem;
   text-align: right;
 }
 .auth-form > .fine-print {
   margin-top: 18px;
   text-align: center;
-  font-size: 9px;
+  font-size: 0.6875rem;
 }
 .account-layout {
   display: grid;
@@ -272,20 +274,20 @@ fieldset:disabled {
   justify-content: space-between;
   gap: 10px;
   padding: 14px 15px;
-  border-radius: 3px;
-  font-size: 11px;
-  color: #9eb19b;
+  border-radius: var(--control-radius);
+  font-size: var(--label-size);
+  color: var(--body-text);
 }
 .account-nav > a.active {
-  background: #24342c;
-  color: var(--lime);
+  background: var(--raised);
+  color: var(--sky);
 }
 .account-nav > a:hover {
   background: #ffffff06;
 }
 .account-status {
   border: 1px solid var(--line);
-  background: #192629;
+  background: var(--surface);
   border-radius: 5px;
   overflow: hidden;
 }
@@ -301,7 +303,7 @@ fieldset:disabled {
 }
 .account-status-body p {
   font-size: 12px;
-  color: #94ad94;
+  color: var(--body-text);
   line-height: 1.9;
   margin: 16px 0;
 }
@@ -334,11 +336,11 @@ fieldset:disabled {
   input,
   select,
   textarea {
-    font-size: 12px;
+    font-size: 1rem;
     min-height: 45px;
   }
   .catalog-filters label > span {
-    font-size: 9px;
+    font-size: 0.6875rem;
   }
   .contact-layout {
     grid-template-columns: 1fr;
@@ -369,7 +371,7 @@ fieldset:disabled {
     margin: 20px 0;
   }
   .auth-intro > p {
-    font-size: 11px;
+    font-size: var(--label-size);
   }
   .auth-intro .eyebrow {
     font-size: 7px;
@@ -397,7 +399,7 @@ fieldset:disabled {
     gap: 6px;
   }
   .account-nav > a {
-    font-size: 10px;
+    font-size: 0.6875rem;
     padding: 13px 12px;
   }
   .account-status-body {
@@ -407,6 +409,6 @@ fieldset:disabled {
     font-size: 23px;
   }
   .account-status-body p {
-    font-size: 11px;
+    font-size: var(--label-size);
   }
 }

@@ -1,5 +1,5 @@
 .introduction {
-  background: #182225;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .intro-top {
@@ -10,9 +10,9 @@
 }
 .section-index {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 0.6875rem;
   letter-spacing: 1px;
-  color: #71827f;
+  color: var(--muted);
 }
 .intro-grid {
   display: grid;
@@ -27,11 +27,11 @@
   letter-spacing: -1.3px;
 }
 .intro-grid h2 span {
-  color: #8e9e97;
+  color: var(--muted);
 }
 .intro-grid > div > p {
   font-size: 13px;
-  color: #a4b2ad;
+  color: var(--body-text);
   line-height: 1.9;
   max-width: 475px;
 }
@@ -64,28 +64,28 @@
 }
 .benefit-number {
   font-family: var(--mono);
-  font-size: 10px;
-  color: #879677;
+  font-size: 0.6875rem;
+  color: var(--sky);
 }
 .benefit-strip strong {
   font-size: 12px;
   font-weight: 550;
 }
 .benefit-strip p {
-  font-size: 10px;
-  color: #8c9e96;
+  font-size: 0.6875rem;
+  color: var(--muted);
   margin-top: 7px;
 }
 .benefit-strip svg {
-  color: #98b397;
+  color: var(--sky);
   margin-left: auto;
   flex-shrink: 0;
 }
 .home-halls {
-  background: #111b1e;
+  background: var(--ink);
 }
 .home-events {
-  background: #192426;
+  background: var(--surface);
   border-block: 1px solid var(--line);
 }
 .events-layout {
@@ -105,14 +105,14 @@
   margin: 22px 0;
 }
 .events-editorial h2 em {
-  color: var(--lime);
+  color: var(--sky);
   font-style: italic;
 }
 .events-editorial > p {
   font-size: 13px;
   line-height: 1.8;
   max-width: 320px;
-  color: #a5b5ad;
+  color: var(--body-text);
 }
 .events-editorial .button {
   margin-top: 29px;
@@ -133,9 +133,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 9px;
+  font-size: 0.6875rem;
   letter-spacing: 1.5px;
-  color: #99aaa2;
+  color: var(--body-text);
   padding: 0 0 22px;
 }
 .sample-pill {
@@ -143,18 +143,18 @@
   letter-spacing: 1px;
   padding: 5px 8px;
   border: 1px solid var(--line);
-  border-radius: 3px;
-  color: #92a18e;
+  border-radius: var(--control-radius);
+  color: var(--gold);
 }
 .events-list .fine-print {
   margin-top: 18px;
 }
 .home-community {
-  background: #111b1e;
+  background: var(--ink);
 }
 .closing-section {
-  background: var(--lime);
-  color: #16201a;
+  background: var(--brand);
+  color: var(--light);
   padding: 66px 0;
 }
 .closing-inner {
@@ -171,10 +171,10 @@
   margin-top: 16px;
 }
 .closing-section .eyebrow {
-  color: #4f6440;
+  color: var(--light);
 }
 .closing-section .eyebrow > span {
-  background: #627646;
+  background: var(--gold);
 }
 @media (max-width: 1000px) {
   .intro-grid {
@@ -235,7 +235,7 @@
     font-size: 13px;
   }
   .benefit-strip p {
-    font-size: 11px;
+    font-size: var(--label-size);
   }
   .benefit-number {
     margin-right: 8px;

@@ -20,8 +20,8 @@ export function ParallaxHero() {
             <svg viewBox="0 0 200 280">
               <defs>
                 <linearGradient id="paddle-face" x2="1" y2="1">
-                  <stop stopColor="#c4d879" />
-                  <stop offset="1" stopColor="#6b793a" />
+                  <stop stopColor="var(--interactive)" />
+                  <stop offset="1" stopColor="var(--brand)" />
                 </linearGradient>
               </defs>
               <path d="m90 188-36 78" stroke="#b69d7b" strokeWidth="25" />
@@ -49,7 +49,7 @@ export function ParallaxHero() {
                 ry="86"
                 transform="rotate(24 109 103)"
                 fill="none"
-                stroke="#d1df9d"
+                stroke="var(--light)"
                 strokeOpacity=".25"
               />
             </svg>
@@ -72,7 +72,7 @@ export function ParallaxHero() {
           tennis community.
         </p>
         <div className="hero-actions">
-          <Link to="/halls" className="button button-lime">
+          <Link to="/halls" className="button button-primary">
             Book a Hall <Icon name="arrow" size={18} />
           </Link>
           <Link to="/players" className="button button-ghost">

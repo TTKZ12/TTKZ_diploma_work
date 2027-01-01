@@ -3,7 +3,7 @@ import type { Hall, Player, Tournament } from "../../types/catalog";
 import { formatDate, money } from "../../services/catalog";
 import { Icon } from "./Icon";
 export function VenueIllustration({
-  accent = "#a7b59b",
+  accent = "var(--sky)",
   id = "venue",
 }: {
   accent?: string;
@@ -18,16 +18,16 @@ export function VenueIllustration({
     >
       <defs>
         <linearGradient id={`floor-${id}`} x2="0.7" y2="1">
-          <stop stopColor="#283c3d" />
-          <stop offset="1" stopColor="#111c20" />
+          <stop stopColor="var(--raised)" />
+          <stop offset="1" stopColor="var(--ink)" />
         </linearGradient>
       </defs>
-      <rect width="640" height="380" fill="#1c2a2d" />
+      <rect width="640" height="380" fill="var(--surface)" />
       <path d="M0 0h640v195H0Z" fill={accent} opacity=".2" />
       <path d="M0 195h640v185H0Z" fill={`url(#floor-${id})`} />
       <path
         d="M0 0l100 45v150L0 245ZM640 0l-100 45v150l100 50Z"
-        fill="#0f1c20"
+        fill="var(--ink)"
       />
       <path
         d="M100 0v195M260 0v195M420 0v195M540 0v195M100 45h440M100 105h440"
@@ -42,41 +42,41 @@ export function VenueIllustration({
       />
       <path
         d="M0 310l640-70M220 380l80-185M550 380l-110-185"
-        stroke="#7b9495"
+        stroke="var(--control-border)"
         strokeOpacity=".15"
       />
       <path
         d="M169 255l-7 68M438 255l12 68M256 171v55M474 171l12 62"
-        stroke="#0b1012"
+        stroke="var(--ink)"
         strokeWidth="10"
       />
       <path
         d="M144 252l110-87h227l-47 87Z"
-        fill="#41666b"
-        stroke="#d5e3de"
+        fill="var(--brand)"
+        stroke="var(--light)"
         strokeWidth="3"
       />
-      <path d="M144 252v11h290v-11l47-87v11l-47 87" fill="#1d343a" />
-      <path d="M207 208h251M366 165l-77 87" stroke="#d5e3de" strokeWidth="2" />
+      <path d="M144 252v11h290v-11l47-87v11l-47 87" fill="var(--surface)" />
+      <path d="M207 208h251M366 165l-77 87" stroke="var(--light)" strokeWidth="2" />
       <path
         d="M204 190h264v22H204Z"
-        fill="#d7e8df"
+        fill="var(--light)"
         fillOpacity=".3"
-        stroke="#e4f0e9"
+        stroke="var(--light)"
         strokeWidth="2"
       />
       {Array.from({ length: 33 }, (_, i) => (
         <path
           key={i}
           d={`M${209 + i * 8} 191v20`}
-          stroke="#c9dad1"
+          stroke="var(--light)"
           strokeOpacity=".5"
         />
       ))}
-      <path d="M204 197h264M204 204h264" stroke="#c9dad1" strokeOpacity=".5" />
-      <circle cx="370" cy="227" r="4.5" fill="#f9f9e7" />
-      <path d="M35 25h125M480 25h125" stroke="#f4f8dd" strokeWidth="5" />
-      <rect width="640" height="380" fill="#0b1518" opacity=".08" />
+      <path d="M204 197h264M204 204h264" stroke="var(--light)" strokeOpacity=".5" />
+      <circle cx="370" cy="227" r="4.5" fill="var(--light)" />
+      <path d="M35 25h125M480 25h125" stroke="var(--light)" strokeWidth="5" />
+      <rect width="640" height="380" fill="var(--ink)" opacity=".08" />
     </svg>
   );
 }
