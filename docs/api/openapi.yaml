@@ -1,0 +1,2182 @@
+openapi: 3.1.0
+info:
+  title: TT KZ MVP
+  version: 1.0.0-draft
+  description: Proposed — Pending Backend Developer Review. See README.md, permissions-matrix.md and booking-workflow.md
+    for protocol rules.
+servers:
+- url: /api/v1
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      summary: Create a player account without signing in
+      description: 'Access: Public.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/login:
+    post:
+      operationId: login
+      summary: Start a session
+      description: 'Access: Public.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          headers:
+            Set-Cookie:
+              description: Opaque session cookie, HttpOnly, Secure, SameSite=Lax, Path=/
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: Revoke session and expire cookie
+      description: 'Access: Signed in.'
+      security:
+      - Session: []
+      responses:
+        '204':
+          description: Session ended
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /auth/me:
+    get:
+      operationId: getSession
+      summary: Validate session and get current user
+      description: 'Access: Signed in.'
+      security:
+      - Session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /profile/me:
+    get:
+      operationId: getProfile
+      summary: Read private profile
+      description: 'Access: Owner.'
+      security:
+      - Session: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      operationId: updateProfile
+      summary: Edit profile and discovery consent
+      description: 'Access: Owner.'
+      security:
+      - Session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /players:
+    get:
+      operationId: listPlayers
+      summary: Find opted-in players
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: level
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Skill'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPlayerPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /players/{player_id}:
+    get:
+      operationId: getPlayer
+      summary: Read an opted-in profile
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: player_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicPlayer'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /halls:
+    get:
+      operationId: listHalls
+      summary: Search halls by name or address
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: min_price
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      - name: max_price
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+      - name: facilities
+        in: query
+        required: false
+        schema:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*$
+            maxLength: 64
+        style: form
+        explode: true
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - name
+          - price_asc
+          - price_desc
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HallPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /halls/{hall_id}:
+    get:
+      operationId: getHall
+      summary: Read venue details
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hall'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /halls/{hall_id}/tables:
+    get:
+      operationId: listTables
+      summary: List active tables
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Table'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /halls/{hall_id}/availability:
+    get:
+      operationId: getAvailability
+      summary: Read free intervals for a local day
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: table_id
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Availability'
+              example:
+                hall_id: 00000000-0000-4000-8000-000000000002
+                date: '2030-03-12'
+                freshness: verified
+                as_of: '2030-03-10T07:59:00Z'
+                intervals:
+                - table_id: 00000000-0000-4000-8000-000000000003
+                  starts_at: '2030-03-12T09:00:00Z'
+                  ends_at: '2030-03-12T10:00:00Z'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /bookings:
+    post:
+      operationId: createBooking
+      summary: Reserve a free interval atomically
+      description: 'Access: Signed in.'
+      security:
+      - Session: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookingCreateRequest'
+            example:
+              table_id: 00000000-0000-4000-8000-000000000003
+              starts_at: '2030-03-12T09:00:00Z'
+              ends_at: '2030-03-12T10:00:00Z'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+              example:
+                id: 00000000-0000-4000-8000-000000000004
+                hall_id: 00000000-0000-4000-8000-000000000002
+                table_id: 00000000-0000-4000-8000-000000000003
+                starts_at: '2030-03-12T09:00:00Z'
+                ends_at: '2030-03-12T10:00:00Z'
+                status: confirmed
+                created_at: '2030-03-10T08:00:00Z'
+                currency: KZT
+                amount: 3000
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '409':
+          description: Slot unavailable or key already in use
+          content:
+            application/json:
+              schema:
+                oneOf:
+                - $ref: '#/components/schemas/BookingConflictError'
+                - $ref: '#/components/schemas/RequestConflictError'
+              example:
+                error:
+                  code: booking_conflict
+                  message: This time is no longer available.
+  /bookings/me:
+    get:
+      operationId: listMyBookings
+      summary: Get personal booking history
+      description: 'Access: Owner.'
+      security:
+      - Session: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/BookingStatus'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /bookings/{booking_id}:
+    get:
+      operationId: getBooking
+      summary: Get one personal reservation
+      description: 'Access: Owner.'
+      security:
+      - Session: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /bookings/{booking_id}/cancel:
+    post:
+      operationId: cancelBooking
+      summary: Cancel a future booking
+      description: 'Access: Owner.'
+      security:
+      - Session: []
+      parameters:
+      - name: booking_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /management/halls:
+    get:
+      operationId: listManagedHalls
+      summary: List assigned venues
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HallPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /management/halls/{hall_id}:
+    patch:
+      operationId: updateHall
+      summary: Edit venue information
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HallUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Hall'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /management/halls/{hall_id}/tables:
+    get:
+      operationId: listManagedTables
+      summary: List active and inactive tables
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Table'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      operationId: createTable
+      summary: Add a table
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Table'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /management/halls/{hall_id}/tables/{table_id}:
+    patch:
+      operationId: updateTable
+      summary: Rename or deactivate a table
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: table_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TableUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Table'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /management/halls/{hall_id}/tables/{table_id}/schedule:
+    get:
+      operationId: getSchedule
+      summary: Read opening windows including booked time
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: table_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      operationId: replaceSchedule
+      summary: Replace future day windows without losing bookings
+      description: 'Access: Assigned manager.'
+      security:
+      - Session: []
+      parameters:
+      - name: hall_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: table_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Schedule'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /tournaments:
+    get:
+      operationId: listTournaments
+      summary: Search events overlapping a date range
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: city
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 200
+      - name: date_from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: date_to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - upcoming
+          - ongoing
+          - completed
+          - cancelled
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - start_asc
+          - start_desc
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: page_size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TournamentPage'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      operationId: createTournament
+      summary: Publish a tournament
+      description: 'Access: Organizer or platform admin.'
+      security:
+      - Session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TournamentCreate'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tournament'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+  /tournaments/{tournament_id}:
+    get:
+      operationId: getTournament
+      summary: Read event details
+      description: 'Access: Public.'
+      security: []
+      parameters:
+      - name: tournament_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tournament'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+    patch:
+      operationId: updateTournament
+      summary: Update or cancel an event
+      description: 'Access: Authorized organizer or platform admin.'
+      security:
+      - Session: []
+      parameters:
+      - name: tournament_id
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TournamentUpdate'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tournament'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+components:
+  securitySchemes:
+    Session:
+      type: apiKey
+      in: cookie
+      name: ttkz_session
+  responses:
+    Error400:
+      description: Malformed request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error400'
+    Error401:
+      description: Missing, expired or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error401'
+    Error403:
+      description: Permission or origin check failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error403'
+    Error404:
+      description: Resource absent or hidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error404'
+    Error409:
+      description: Conflicting state
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error409'
+    Error422:
+      description: Invalid fields or interval
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error422'
+          example:
+            error:
+              code: validation_failed
+              message: Check the interval.
+              fields:
+              - field: ends_at
+                code: invalid_interval
+    Error429:
+      description: Rate limit exceeded if enabled
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error429'
+      headers:
+        Retry-After:
+          description: Seconds before retry
+          schema:
+            type: integer
+            minimum: 0
+    Error500:
+      description: Unexpected error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error500'
+  schemas:
+    Id:
+      type: string
+      format: uuid
+    Role:
+      type: string
+      enum:
+      - player
+      - venue_manager
+      - tournament_organizer
+      - platform_admin
+    User:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/Role'
+          uniqueItems: true
+          minItems: 1
+      required:
+      - id
+      - email
+      - roles
+    Credentials:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+          writeOnly: true
+      required:
+      - email
+      - password
+    Registration:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 15
+          maxLength: 128
+          writeOnly: true
+      required:
+      - email
+      - password
+    Skill:
+      type: string
+      enum:
+      - beginner
+      - intermediate
+      - advanced
+      - competitive
+    Profile:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/Skill'
+        preference:
+          type: string
+          minLength: 1
+          maxLength: 200
+        bio:
+          type: string
+          maxLength: 4000
+        discoverable:
+          type: boolean
+      required:
+      - id
+      - discoverable
+    ProfileUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/Skill'
+        preference:
+          type: string
+          minLength: 1
+          maxLength: 200
+        bio:
+          type: string
+          maxLength: 4000
+        discoverable:
+          type: boolean
+      minProperties: 1
+    PublicPlayer:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        display_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        level:
+          $ref: '#/components/schemas/Skill'
+        preference:
+          type: string
+          minLength: 1
+          maxLength: 200
+        bio:
+          type: string
+          maxLength: 4000
+      required:
+      - id
+      - display_name
+      - city
+      - level
+    Coordinates:
+      type: object
+      additionalProperties: false
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+      required:
+      - latitude
+      - longitude
+    Hall:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        facilities:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*$
+            maxLength: 64
+          uniqueItems: true
+        opening_hours:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Display summary only. Booking windows come from the schedule.
+        hourly_price:
+          type: integer
+          minimum: 0
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+            pattern: ^https://
+        booking_conditions:
+          type: string
+          maxLength: 4000
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+        timezone:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: IANA zone
+        currency:
+          type: string
+          enum:
+          - KZT
+        table_count:
+          type: integer
+          minimum: 0
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - city
+      - address
+      - timezone
+      - currency
+      - table_count
+      - source
+      - updated_at
+    HallUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        address:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        facilities:
+          type: array
+          items:
+            type: string
+            pattern: ^[a-z][a-z0-9_]*$
+            maxLength: 64
+          uniqueItems: true
+        opening_hours:
+          type: string
+          minLength: 1
+          maxLength: 200
+          description: Display summary only. Booking windows come from the schedule.
+        hourly_price:
+          type: integer
+          minimum: 0
+        coordinates:
+          $ref: '#/components/schemas/Coordinates'
+        images:
+          type: array
+          items:
+            type: string
+            format: uri
+            pattern: ^https://
+        booking_conditions:
+          type: string
+          maxLength: 4000
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+      minProperties: 1
+    Table:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+        active:
+          type: boolean
+      required:
+      - id
+      - hall_id
+      - label
+      - active
+    TableCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+        active:
+          type: boolean
+      required:
+      - label
+    TableUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+        active:
+          type: boolean
+      minProperties: 1
+    Interval:
+      type: object
+      additionalProperties: false
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - starts_at
+      - ends_at
+    AvailabilityInterval:
+      type: object
+      additionalProperties: false
+      properties:
+        table_id:
+          $ref: '#/components/schemas/Id'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - table_id
+      - starts_at
+      - ends_at
+    Availability:
+      type: object
+      additionalProperties: false
+      properties:
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        date:
+          type: string
+          format: date
+        freshness:
+          type: string
+          enum:
+          - verified
+          - stale
+          - unverified
+        as_of:
+          type: string
+          format: date-time
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/AvailabilityInterval'
+      required:
+      - hall_id
+      - date
+      - freshness
+      - as_of
+      - intervals
+    Schedule:
+      type: object
+      additionalProperties: false
+      properties:
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/Interval'
+      required:
+      - intervals
+    BookingStatus:
+      type: string
+      enum:
+      - confirmed
+      - cancelled
+    BookingCreateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        table_id:
+          $ref: '#/components/schemas/Id'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - table_id
+      - starts_at
+      - ends_at
+    Booking:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        table_id:
+          $ref: '#/components/schemas/Id'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        created_at:
+          type: string
+          format: date-time
+        cancelled_at:
+          type: string
+          format: date-time
+        amount:
+          type: integer
+          minimum: 0
+        currency:
+          type: string
+          enum:
+          - KZT
+      required:
+      - id
+      - hall_id
+      - table_id
+      - starts_at
+      - ends_at
+      - status
+      - created_at
+      - currency
+    TournamentCreate:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        location:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        organizer:
+          type: string
+          minLength: 1
+          maxLength: 200
+        conditions:
+          type: string
+          maxLength: 4000
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source_url:
+          type: string
+          format: uri
+          pattern: ^https://
+      required:
+      - title
+      - starts_at
+      - ends_at
+      - city
+      - location
+      - organizer
+      - source
+    TournamentUpdate:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        location:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        organizer:
+          type: string
+          minLength: 1
+          maxLength: 200
+        conditions:
+          type: string
+          maxLength: 4000
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source_url:
+          type: string
+          format: uri
+          pattern: ^https://
+        cancelled:
+          type: boolean
+      minProperties: 1
+    Tournament:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          maxLength: 4000
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        city:
+          type: string
+          minLength: 1
+          maxLength: 200
+        location:
+          type: string
+          minLength: 1
+          maxLength: 200
+        hall_id:
+          $ref: '#/components/schemas/Id'
+        organizer:
+          type: string
+          minLength: 1
+          maxLength: 200
+        conditions:
+          type: string
+          maxLength: 4000
+        source:
+          type: string
+          minLength: 1
+          maxLength: 200
+        source_url:
+          type: string
+          format: uri
+          pattern: ^https://
+        status:
+          type: string
+          enum:
+          - upcoming
+          - ongoing
+          - completed
+          - cancelled
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - updated_at
+      - status
+      - title
+      - starts_at
+      - ends_at
+      - city
+      - location
+      - organizer
+      - source
+    HallPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Hall'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+    PublicPlayerPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicPlayer'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+    TournamentPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tournament'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+    BookingPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - page
+      - page_size
+      - total
+    FieldError:
+      type: object
+      additionalProperties: false
+      properties:
+        field:
+          type: string
+          minLength: 1
+          maxLength: 200
+        code:
+          type: string
+          enum:
+          - required
+          - invalid
+          - out_of_range
+          - invalid_interval
+      required:
+      - field
+      - code
+    Error400:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - bad_request
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error401:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - unauthenticated
+              - invalid_credentials
+              - session_expired
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error403:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - forbidden
+              - csrf_failed
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error404:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - not_found
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error409:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - email_taken
+              - resource_conflict
+              - cancellation_closed
+              - schedule_conflict
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error422:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - validation_failed
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error429:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - rate_limited
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    Error500:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - internal_error
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    BookingConflictError:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - booking_conflict
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
+    RequestConflictError:
+      type: object
+      additionalProperties: false
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          properties:
+            code:
+              type: string
+              enum:
+              - idempotency_mismatch
+              - request_in_progress
+            message:
+              type: string
+              minLength: 1
+              maxLength: 200
+            fields:
+              type: array
+              items:
+                $ref: '#/components/schemas/FieldError'
+          required:
+          - code
+          - message
+      required:
+      - error
